@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b14">
+<title>SNEXA AI — Personal Workspace</title>
+<style>
+:root {
+  --bg: #090b14;
+  --panel: #111625;
+  --panel2: #191f31;
+  --line: #293149;
+  --text: #f4f5ff;
+  --muted: #9da8c1;
+  --purple: #b19aff;
+  --cyan: #72e7f5;
+  --green: #86efac;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 75% 0%, #30214b 0%, transparent 42%), var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.app { display: grid; grid-template-columns: 225px minmax(0,1fr); min-height: 100vh; }
+.sidebar { padding: 24px 15px; background: #0b0e18; border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 30px; }
+.logo {
+  display: grid; place-items: center; width: 42px; height: 42px;
+  border-radius: 14px; background: linear-gradient(135deg,var(--purple),var(--cyan));
+  color: #101322; font-size: 22px; font-weight: 900;
+}
+.brand-name { font-weight: 800; letter-spacing: 2px; }
+.brand-sub { margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: 1px; }
+.nav-label { margin: 20px 10px 9px; color: #77839e; font-size: 10px; letter-spacing: 1.8px; }
+.nav-item {
+  display: block; width: 100%; text-align: left; padding: 12px; margin: 3px 0;
+  color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 10px;
+}
+.nav-item:hover,.nav-item.active { color: var(--text); background: #b19aff15; border-color: #b19aff35; }
+.side-note { margin-top: 35px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.main { min-width: 0; padding: 28px clamp(16px,4vw,48px); }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 35px; }
+.eyebrow { color: var(--cyan); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+.topbar p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+.status { white-space: nowrap; border: 1px solid #86efac40; color: var(--green); border-radius: 30px; padding: 8px 11px; font-size: 11px; }
+.page { display: none; animation: appear .2s ease; }
+.page.active { display: block; }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+h1 { margin: 9px 0; font-size: clamp(27px,4vw,40px); letter-spacing: -1.5px; }
+h2 { margin: 0 0 16px; font-size: 17px; }
+h3 { margin: 0 0 8px; font-size: 14px; }
+p { line-height: 1.65; }
+.muted { color: var(--muted); }
+.hero {
+  position: relative; overflow: hidden; padding: 30px; margin-bottom: 20px;
+  border: 1px solid #b19aff35; border-radius: 22px;
+  background: linear-gradient(115deg,#17172c,#141b2c 60%,#12232d);
+}
+.hero:after {
+  content: "✳"; position: absolute; right: 28px; top: 18px;
+  color: #b19aff25; font-size: 125px; line-height: 1;
+}
+.hero p { max-width: 560px; color: var(--muted); font-size: 13px; }
+.btn {
+  border: 0; border-radius: 10px; padding: 11px 15px; font-weight: 650;
+  background: linear-gradient(100deg,var(--purple),var(--cyan)); color: #111323;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.secondary { color: var(--text); background: var(--panel2); border: 1px solid var(--line); }
+.btn.danger { color: #ffb4b4; background: #3b202b; }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
+.card { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: #111625e8; }
+.stat-label { color: var(--muted); font-size: 12px; }
+.stat-number { margin-top: 12px; font-size: 30px; font-weight: 750; letter-spacing: -1px; }
+.stat-foot { margin-top: 5px; color: var(--muted); font-size: 11px; }
+.two-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 25px 0 14px; }
+.section-head h2 { margin: 0; }
+.list { display: grid; gap: 9px; }
+.task {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+  border: 1px solid var(--line); background: #0e1320; border-radius: 11px;
+}
+.task input { margin-top: 4px; accent-color: var(--purple); }
+.task-text { flex: 1; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; }
+.task.done .task-text { text-decoration: line-through; color: #74809a; }
+.delete { border: 0; color: #ffaaaa; background: transparent; font-size: 18px; padding: 0 4px; }
+.empty { padding: 18px; color: var(--muted); text-align: center; font-size: 12px; }
+.form-row { display: flex; gap: 8px; margin-top: 14px; }
+input, textarea {
+  width: 100%; min-width: 0; padding: 12px 13px; color: var(--text);
+  background: #0b1020; border: 1px solid var(--line); border-radius: 10px;
+}
+textarea { resize: vertical; min-height: 105px; line-height: 1.6; }
+input::placeholder, textarea::placeholder { color: #75809b; }
+.form-row input { flex: 1; }
+.note {
+  padding: 14px; border: 1px solid var(--line); background: #0e1320; border-radius: 12px;
+}
+.note p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.note time { color: var(--muted); font-size: 10px; }
+.chat-shell { display: flex; flex-direction: column; height: min(60vh,600px); min-height: 360px; }
+.chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 0; }
+.message { max-width: 85%; padding: 12px 14px; border-radius: 13px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message.assistant { align-self: flex-start; background: var(--panel2); border: 1px solid var(--line); }
+.message.user { align-self: flex-end; color: #111323; background: linear-gradient(110deg,var(--purple),var(--cyan)); }
+.chat-input { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.chat-input input { flex: 1; }
+.info { padding: 14px; border-left: 3px solid var(--cyan); border-radius: 5px; background: #72e7f510; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.tag { display: inline-block; padding: 5px 8px; border-radius: 7px; color: var(--purple); background: #b19aff15; font-size: 10px; }
+.footer { margin-top: 35px; padding-top: 16px; border-top: 1px solid var(--line); color: #74809a; font-size: 10px; line-height: 1.7; }
+.mobile-brand { display: none; }
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: sticky; top: 0; z-index: 5; padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .brand { display: none; }
+  .nav-label,.side-note { display: none; }
+  .mobile-brand { display: block; padding: 3px 8px 10px; font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+  .nav-list { display: flex; gap: 5px; overflow-x: auto; }
+  .nav-item { width: auto; flex: 0 0 auto; padding: 9px 11px; font-size: 11px; }
+  .main { padding: 20px 15px; }
+  .topbar { margin-bottom: 25px; }
+  .grid { grid-template-columns: 1fr 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .hero { padding: 23px 19px; }
+  .hero:after { right: 10px; font-size: 75px; }
+  .stat-number { font-size: 25px; }
+}
+@media (max-width: 380px) {
+  .grid { grid-template-columns: 1fr; }
+  .status { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div><div class="brand-name">SNEXA AI</div><div class="brand-sub">YOUR DIGITAL SECOND SELF</div></div>
+    </div>
+    <div class="mobile-brand">✳ SNEXA AI</div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav-list" aria-label="Main navigation">
+      <button class="nav-item active" data-page="overview">◈ &nbsp; Overview</button>
+      <button class="nav-item" data-page="assistant">✳ &nbsp; AI Assistant</button>
+      <button class="nav-item" data-page="tasks">☑ &nbsp; Tasks & Plans</button>
+      <button class="nav-item" data-page="research">⌘ &nbsp; Research Vault</button>
+      <button class="nav-item" data-page="about">◎ &nbsp; Project Details</button>
+    </nav>
+    <div class="side-note">
+      <strong style="color:var(--text)">PRIVATE WORKSPACE</strong><br>
+      Your current tasks and notes are stored in this browser on this device. This prototype does not sync across devices.
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">PERSONAL INTELLIGENCE WORKSPACE</div>
+        <p id="today"></p>
+      </div>
+      <div class="status">● Prototype active</div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="hero">
+        <div class="eyebrow">WELCOME TO YOUR WORKSPACE</div>
+        <h1>Think beyond today.</h1>
+        <p>One workspace for your ideas, research, plans and next steps. Build your own digital second self, one feature at a time.</p>
+        <button class="btn" data-go="assistant">Open AI Assistant ↗</button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="stat-label">Total tasks</div>
+          <div class="stat-number" id="totalTasks">0</div>
+          <div class="stat-foot">Your personal task list</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Completed</div>
+          <div class="stat-number" id="completedTasks">0</div>
+          <div class="stat-foot">Tasks marked as done</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Saved notes</div>
+          <div class="stat-number" id="totalNotes">0</div>
+          <div class="stat-foot">Ideas in your research vault</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="section-head"><h2>Today's priorities</h2><button class="btn secondary" data-go="tasks">View all</button></div>
+          <div id="overviewTasks" class="list"></div>
+        </div>
+        <div class="card">
+          <div class="section-head"><h2>Quick capture</h2><span class="tag">IDEAS</span></div>
+          <p class="muted" style="font-size:12px">Save a thought before it gets lost.</p>
+          <textarea id="quickNote" placeholder="Write an idea, question or reminder..."></textarea>
+          <button class="btn" id="saveQuickNote" style="margin-top:10px">Save to Research Vault</button>
+        </div>
+      </div>
+      <div class="footer">SNEXA AI · Personal workspace prototype · Built for focused work and thoughtful research.</div>
+    </section>
+
+    <section class="page" id="page-assistant">
+      <div class="eyebrow">PERSONAL AI INTERFACE</div>
+      <h1>AI Assistant</h1>
+      <p class="muted">Talk through an idea, organise your next steps, or get help planning your work.</p>
+      <div class="info">Prototype mode: this chat uses a simple local demo response system. It is not connected to a live AI model or an external API yet.</div>
+      <div class="card chat-shell" style="margin-top:18px">
+        <div id="chatMessages" class="chat-messages" aria-live="polite">
+          <div class="message assistant">Hello! I'm the SNEXA AI prototype. I can help you organise a task, think through a research idea, or plan your next steps. What would you like to work on?</div>
+        </div>
+        <form id="chatForm" class="chat-input">
+          <input id="chatInput" autocomplete="off" placeholder="Ask or write an idea..." aria-label="Message to assistant" required>
+          <button class="btn" type="submit">Send</button>
+        </form>
+      </div>
+      <div class="section-head"><h2>Try a prompt</h2></div>
+      <div class="form-row" style="flex-wrap:wrap">
+        <button class="btn secondary prompt" data-prompt="Help me plan my day">Plan my day</button>
+        <button class="btn secondary prompt" data-prompt="Help me organise a research project">Organise research</button>
+        <button class="btn secondary prompt" data-prompt="Give me a simple project roadmap">Project roadmap</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-tasks">
+      <div class="eyebrow">PERSONAL PRODUCTIVITY</div>
+      <h1>Tasks & Plans</h1>
+      <p class="muted">Capture your next steps and track your progress.</p>
+      <div class="card">
+        <h2>Add a new task</h2>
+        <form id="taskForm" class="form-row">
+          <input id="taskInput" maxlength="180" placeholder="What needs to be done?" required>
+          <button class="btn" type="submit">Add task +</button>
+        </form>
+      </div>
+      <div class="section-head"><h2>Your tasks</h2><button id="clearCompleted" class="btn secondary">Clear completed</button></div>
+      <div id="taskList" class="list"></div>
+    </section>
+
+    <section class="page" id="page-research">
+      <div class="eyebrow">KNOWLEDGE & IDEAS</div>
+      <h1>Research Vault</h1>
+      <p class="muted">A simple place to keep research ideas, questions and notes.</p>
+      <div class="card">
+        <h2>Capture a note</h2>
+        <form id="noteForm">
+          <input id="noteTitle" maxlength="120" placeholder="Note title" required>
+          <textarea id="noteBody" maxlength="8000" placeholder="Write your research idea or notes..." required style="margin-top:10px"></textarea>
+          <button class="btn" type="submit" style="margin-top:10px">Save note +</button>
+        </form>
+      </div>
+      <div class="section-head"><h2>Saved notes</h2><span class="tag">LOCAL STORAGE</span></div>
+      <div id="noteList" class="list"></div>
+    </section>
+
+    <section class="page" id="page-about">
+      <div class="eyebrow">VISION & DEVELOPMENT</div>
+      <h1>About SNEXA AI</h1>
+      <p class="muted">A personal AI workspace designed to grow into a more capable digital assistant.</p>
+      <div class="two-col">
+        <div class="card">
+          <h2>Core vision</h2>
+          <p class="muted" style="font-size:13px">SNEXA aims to help manage everyday tasks, organise research and documents, plan schedules, and reduce repetitive work through a personal, user-controlled workspace.</p>
+          <span class="tag">LONG-TERM VISION</span>
+        </div>
+        <div class="card">
+          <h2>Current prototype</h2>
+          <p class="muted" style="font-size:13px">This version includes page navigation, a local task manager, a research notes vault, a demo chat interface, and a responsive layout.</p>
+          <span class="tag">FRONT-END PROTOTYPE</span>
+        </div>
+        <div class="card">
+          <h2>Planned development</h2>
+          <p class="muted" style="font-size:13px">1. Connect a real AI model securely.<br>2. Add document search and knowledge retrieval.<br>3. Build reminders and scheduling.<br>4. Explore a personalised avatar.<br>5. Add carefully permissioned integrations.</p>
+        </div>
+        <div class="card">
+          <h2>Privacy & limitations</h2>
+          <p class="muted" style="font-size:13px">Tasks and notes are saved in this browser's local storage. They are not encrypted by this prototype and may be accessible to someone using the same browser profile. Avoid entering passwords, financial details or sensitive personal information.</p>
+        </div>
+      </div>
+      <div class="info" style="margin-top:18px">Important: this is an early working front-end prototype, not a production AI assistant. It does not yet connect to external services, send reminders, or perform website automation.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+  const KEYS = {
+    tasks: "snexa_tasks_v1",
+    notes: "snexa_notes_v1"
+  };
+
+  function readStore(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  let tasks = readStore(KEYS.tasks);
+  let notes = readStore(KEYS.notes);
+
+  function saveStore(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (error) {
+      alert("Your browser could not save this item. Check available storage.");
+      return false;
+    }
+  }
+
+  function makeId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char];
+    });
+  }
+
+  function showPage(name) {
+    const target = $("#page-" + name);
+    if (!target) return;
+
+    $$(".page").forEach(page => page.classList.remove("active"));
+    target.classList.add("active");
+
+    $$(".nav-item").forEach(button => {
+      button.classList.toggle("active", button.dataset.page === name);
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $$(".nav-item").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
+  });
+
+  $$("[data-go]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.go));
+  });
+
+  const date = new Date();
+  $("#today").textContent = date.toLocaleDateString(undefined, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+
+  function renderTasks() {
+    const total = tasks.length;
+    const completed = tasks.filter(task => task.done).length;
+
+    $("#totalTasks").textContent = total;
+    $("#completedTasks").textContent = completed;
+
+    const overview = $("#overviewTasks");
+    const pending = tasks.filter(task => !task.done).slice(0, 4);
+
+    overview.innerHTML = pending.length
+      ? pending.map(task => `
+          <div class="task" data-task-id="${escapeHTML(task.id)}">
+            <input type="checkbox" aria-label="Complete task" data-toggle="${escapeHTML(task.id)}">
+            <span class="task-text">${escapeHTML(task.text)}</span>
+          </div>
+        `).join("")
+      : '<div class="empty">No pending tasks. Add a task to get started.</div>';
+
+    const list = $("#taskList");
+    list.innerHTML = total
+      ? tasks.map(task => `
+          <div class="task ${task.done ? "done" : ""}">
+            <input type="checkbox" data-toggle="${escapeHTML(task.id)}" ${task.done ? "checked" : ""} aria-label="Mark task complete">
+            <span class="task-text">${escapeHTML(task.text)}</span>
+            <button class="delete" data-delete-task="${escapeHTML(task.id)}" aria-label="Delete task">×</button>
+          </div>
+        `).join("")
+      : '<div class="card empty">Your task list is empty. Add your first task above.</div>';
+
+    $$("[data-toggle]").forEach(input => {
+      input.addEventListener("change", () => {
+        const task = tasks.find(item => item.id === input.dataset.toggle);
+        if (!task) return;
+        task.done = input.checked;
+        saveStore(KEYS.tasks, tasks);
+        renderTasks();
+      });
+    });
+
+    $$("[data-delete-task]").forEach(button => {
+      button.addEventListener("click", () => {
+        tasks = tasks.filter(task => task.id !== button.dataset.deleteTask);
+        saveStore(KEYS.tasks, tasks);
+        renderTasks();
+      });
+    });
+  }
+
+  $("#taskForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const input = $("#taskInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    tasks.unshift({ id: makeId(), text, done: false, createdAt: Date.now() });
+    if (saveStore(KEYS.tasks, tasks)) {
+      input.value = "";
+      renderTasks();
+    } else {
+      tasks = readStore(KEYS.tasks);
+      renderTasks();
+    }
+  });
+
+  $("#clearCompleted").addEventListener("click", () => {
+    tasks = tasks.filter(task => !task.done);
+    saveStore(KEYS.tasks, tasks);
+    renderTasks();
+  });
+
+  function renderNotes() {
+    $("#totalNotes").textContent = notes.length;
+
+    $("#noteList").innerHTML = notes.length
+      ? notes.map(note => `
+          <article class="note">
+            <h3>${escapeHTML(note.title)}</h3>
+            <time>${escapeHTML(new Date(note.createdAt).toLocaleString())}</time>
+            <p>${escapeHTML(note.body)}</p>
+            <button class="btn danger" data-delete-note="${escapeHTML(note.id)}">Delete note</button>
+          </article>
+        `).join("")
+      : '<div class="card empty">No notes saved yet. Capture your first idea above.</div>';
+
+    $$("[data-delete-note]").forEach(button => {
+      button.addEventListener("click", () => {
+        notes = notes.filter(note => note.id !== button.dataset.deleteNote);
+        saveStore(KEYS.notes, notes);
+        renderNotes();
+      });
+    });
+  }
+
+  function addNote(title, body) {
+    if (!title.trim() || !body.trim()) return false;
+
+    notes.unshift({
+      id: makeId(),
+      title: title.trim(),
+      body: body.trim(),
+      createdAt: Date.now()
+    });
+
+    if (!saveStore(KEYS.notes, notes)) {
+      notes = readStore(KEYS.notes);
+      renderNotes();
+      return false;
+    }
+
+    renderNotes();
+    return true;
+  }
+
+  $("#noteForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const title = $("#noteTitle");
+    const body = $("#noteBody");
+
+    if (addNote(title.value, body.value)) {
+      title.value = "";
+      body.value = "";
+    }
+  });
+
+  $("#saveQuickNote").addEventListener("click", () => {
+    const input = $("#quickNote");
+    const body = input.value.trim();
+    if (!body) {
+      input.focus();
+      return;
+    }
+
+    if (addNote("Quick Note", body)) {
+      input.value = "";
+      showPage("research");
+    }
+  });
+
+  const chatForm = $("#chatForm");
+  const chatInput = $("#chatInput");
+  const chatMessages = $("#chatMessages");
+
+  function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "message " + type;
+    message.textContent = text;
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function getDemoResponse(text) {
+    const lower = text.toLowerCase();
+
+    if (lower.includes("hello") || lower.includes("hi") || lower.includes("hey")) {
+      return "Hello! I'm here to help you organise your thoughts. Tell me what you're working on, and we can break it into manageable steps.";
+    }
+
+    if (lower.includes("plan my day") || lower.includes("schedule") || lower.includes("routine")) {
+      return "Here is a simple planning framework:\n\n1. Choose your three most important tasks.\n2. Start with the task that needs the most concentration.\n3. Group small administrative tasks together.\n4. Schedule short breaks and time for meals.\n5. Review what you completed before finishing.\n\nYou can add specific actions in the Tasks & Plans section.";
+    }
+
+    if (lower.includes("research") || lower.includes("paper") || lower.includes("literature")) {
+      return "Try this research workflow:\n\n1. Define one clear research question.\n2. Identify keywords and credible sources.\n3. Record each source and its main findings.\n4. Compare themes, disagreements and evidence gaps.\n5. Choose an appropriate method and outline your proposal.\n\nSave your research ideas in the Research Vault. This demo does not search academic databases.";
+    }
+
+    if (lower.includes("roadmap") || lower.includes("project")) {
+      return "A practical project roadmap:\n\nPhase 1 — Define the goal and intended users.\nPhase 2 — List the essential features.\nPhase 3 — Build and test a small working version.\nPhase 4 — Collect feedback and improve it.\nPhase 5 — Document completed features and plan the next iteration.\n\nFor SNEXA AI, the next major technical step is connecting a real AI model through a secure backend.";
+    }
+
+    if (lower.includes("task") || lower.includes("todo") || lower.includes("to-do")) {
+      return "Let's make the task manageable:\n\n• Write down the exact next action.\n• Break anything large into smaller steps.\n• Choose a realistic deadline.\n• Add the first step in Tasks & Plans.\n\nWhat is the specific task you want to organise?";
+    }
+
+    if (lower.includes("snexa") || lower.includes("assistant") || lower.includes("ai")) {
+      return "SNEXA AI is designed as a personal workspace for planning, research and everyday productivity. This version has a working task list and research vault, plus a demo chat interface. Real AI responses, document retrieval, reminders and integrations still need to be developed.";
+    }
+
+    return "Thanks for sharing that. This chat is currently a local demo and does not use a live AI model, so I cannot reliably analyse every question yet.\n\nFor now, I can help with basic task planning, research workflows and project roadmaps. You can also save your idea in the Research Vault so it is available in this browser.";
+  }
+
+  chatForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    addMessage(text, "user");
+    chatInput.value = "";
+
+    addMessage(getDemoResponse(text), "assistant");
+  });
+
+  $$(".prompt").forEach(button => {
+    button.addEventListener("click", () => {
+      showPage("assistant");
+      chatInput.value = button.dataset.prompt;
+      chatInput.focus();
+    });
+  });
+
+  renderTasks();
+  renderNotes();
+})();
+</script>
+</body>
+</html>
