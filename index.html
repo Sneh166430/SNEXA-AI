@@ -539,46 +539,5 @@ input::placeholder, textarea::placeholder { color: #75809b; }
     }
 
     if (lower.includes("research") || lower.includes("paper") || lower.includes("literature")) {
-      return "Try this research workflow:\n\n1. Define one clear research question.\n2. Identify keywords and credible sources.\n3. Record each source and its main findings.\n4. Compare themes, disagreements and evidence gaps.\n5. Choose an appropriate method and outline your proposal.\n\nSave your research ideas in the Research Vault. This demo does not search academic databases.";
-    }
+      return "Try this research workflow:\n\n1. Define one clear research question.\n2. Identify keywords and credible sources.\n3. Record each source and its main findings.\n4. Compare themes, disagreements and evidence gaps.\n5. Choose an appropriate method and outline your proposal.\n\nSave your research ideas in the Research Vault. This demo does not search academic 
 
-    if (lower.includes("roadmap") || lower.includes("project")) {
-      return "A practical project roadmap:\n\nPhase 1 — Define the goal and intended users.\nPhase 2 — List the essential features.\nPhase 3 — Build and test a small working version.\nPhase 4 — Collect feedback and improve it.\nPhase 5 — Document completed features and plan the next iteration.\n\nFor SNEXA AI, the next major technical step is connecting a real AI model through a secure backend.";
-    }
-
-    if (lower.includes("task") || lower.includes("todo") || lower.includes("to-do")) {
-      return "Let's make the task manageable:\n\n• Write down the exact next action.\n• Break anything large into smaller steps.\n• Choose a realistic deadline.\n• Add the first step in Tasks & Plans.\n\nWhat is the specific task you want to organise?";
-    }
-
-    if (lower.includes("snexa") || lower.includes("assistant") || lower.includes("ai")) {
-      return "SNEXA AI is designed as a personal workspace for planning, research and everyday productivity. This version has a working task list and research vault, plus a demo chat interface. Real AI responses, document retrieval, reminders and integrations still need to be developed.";
-    }
-
-    return "Thanks for sharing that. This chat is currently a local demo and does not use a live AI model, so I cannot reliably analyse every question yet.\n\nFor now, I can help with basic task planning, research workflows and project roadmaps. You can also save your idea in the Research Vault so it is available in this browser.";
-  }
-
-  chatForm.addEventListener("submit", event => {
-    event.preventDefault();
-    const text = chatInput.value.trim();
-    if (!text) return;
-
-    addMessage(text, "user");
-    chatInput.value = "";
-
-    addMessage(getDemoResponse(text), "assistant");
-  });
-
-  $$(".prompt").forEach(button => {
-    button.addEventListener("click", () => {
-      showPage("assistant");
-      chatInput.value = button.dataset.prompt;
-      chatInput.focus();
-    });
-  });
-
-  renderTasks();
-  renderNotes();
-})();
-</script>
-</body>
-</html>
